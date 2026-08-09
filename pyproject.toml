@@ -1,0 +1,35 @@
+[project]
+name = "support-assistant"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "Craig Campbell", email = "cc@craigcampbell.tech" }
+]
+requires-python = ">=3.13"
+dependencies = [
+    "markdown>=3.10.3",
+    "python-frontmatter>=1.3.0",
+    "pyyaml>=6.0.3",
+]
+
+[project.scripts]
+support-assistant = "support_assistant:main"
+
+[build-system]
+requires = ["uv_build>=0.12.2,<0.13.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "mypy>=2.3.0",
+    "types-pyyaml>=6.0.12.20260724",
+]
+
+[tool.mypy]
+python_version = "3.13"
+strict = true
+
+[[tool.mypy.overrides]]
+module = ["frontmatter", "markdown"]
+ignore_missing_imports = true

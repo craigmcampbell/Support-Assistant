@@ -1,0 +1,30 @@
+version: "3"
+
+tasks:
+  run:
+    desc: Run the application
+    cmds:
+      - uv run python -m support_assistant
+      
+  typecheck:
+    desc: Run static type checking
+    aliases: [types]
+    cmds:
+      - uv run mypy .
+
+  test:
+    desc: Run tests
+    cmds:
+      - uv run pytest
+
+  lint:
+    desc: Run the linter
+    cmds:
+      - uv run ruff check .
+
+  check:
+    desc: Run all project checks
+    cmds:
+      - task: typecheck
+      - task: lint
+      - task: test
