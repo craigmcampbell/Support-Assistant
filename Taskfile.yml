@@ -1,6 +1,11 @@
 version: "3"
 
 tasks:
+  inspect:
+    desc: Inspect the vault
+    cmds:
+      - uv run python scripts/inspect_vault.py
+      
   run:
     desc: Run the application
     cmds:
@@ -15,12 +20,17 @@ tasks:
   test:
     desc: Run tests
     cmds:
-      - uv run pytest
+      - uv run pytest -q
 
   lint:
     desc: Run the linter
     cmds:
       - uv run ruff check .
+
+  lint-fix:
+    desc: Run the linter
+    cmds:
+      - uv run ruff check --fix .
 
   check:
     desc: Run all project checks
