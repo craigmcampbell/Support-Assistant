@@ -1,0 +1,10 @@
+---
+description: Always follow AGENTS.md for coding and code review standards
+alwaysApply: true
+---
+
+# Project agent guidance
+
+Follow [`AGENTS.md`](AGENTS.md) for all implementation and code review work in this repo.
+
+Vault/parser hard rules live in [`docs/vault-conventions.md`](docs/vault-conventions.md) — when those conflict with general RAG advice, the vault conventions win.
