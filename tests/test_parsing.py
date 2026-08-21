@@ -37,6 +37,10 @@ class TestExtractHeadings:
         body = "## A\n```\n```\n### B\n"
         assert extract_headings(body) == ["A", "B"]
 
+    def test_skips_h1_title_and_levels_beyond_ceiling(self) -> None:
+        body = "# Title\n## A\n###### TooDeep\n### B\n"
+        assert extract_headings(body) == ["A", "B"]
+
 
 class TestNormalizeTag:
     @pytest.mark.parametrize(
@@ -44,6 +48,7 @@ class TestNormalizeTag:
         [
             ("go", "go"),
             ("#go", "go"),
+            ("##go", "#go"),  # exactly one leading # is stripped
             ("  #go  ", "go"),  # surrounding whitespace + single leading #
             ("health-log", "health-log"),  # dashed tags preserved
         ],
@@ -102,3 +107,65 @@ def test_parse_note_title_prefers_frontmatter(tmp_path: Path) -> None:
     note = tmp_path / "note.md"
     note.write_text("---\ntitle: Real Title\n---\n## X\n", encoding="utf-8")
     assert parse_note(note).metadata.title == "Real Title"
+
+
+def test_parse_note_tags_double_colon_variant(tmp_path: Path) -> None:
+    note = tmp_path / "tags.md"
+    note.write_text(
+        "---\n"
+        "tags:: #go\n"
+        "area: finance\n"
+        "---\n"
+        "## Section\n"
+        "body\n",
+        encoding="utf-8",
+    )
+    n = parse_note(note)
+    assert n.metadata.tags == ["go"]
+    assert n.metadata.frontmatter["area"] == "finance"  # other keys still parsed
+
+
+def test_parse_note_tags_double_colon_multiple(tmp_path: Path) -> None:
+    note = tmp_path / "tags.md"
+    note.write_text(
+        "---\n"
+        "tags:: #development #go\n"
+        "---\n"
+        "## Section\n",
+        encoding="utf-8",
+    )
+    assert parse_note(note).metadata.tags == ["development", "go"]
+
+
+def test_parse_note_block_list_tags(tmp_path: Path) -> None:
+    note = tmp_path / "tags.md"
+    note.write_text(
+        "---\n"
+        "tags:\n"
+        "  - go\n"
+        "  - health-log\n"
+        "---\n"
+        "## Section\n",
+        encoding="utf-8",
+    )
+    assert parse_note(note).metadata.tags == ["go", "health-log"]
+
+
+def test_parse_note_hashtag_prefixed_tags_via_frontmatter(tmp_path: Path) -> None:
+    note = tmp_path / "tags.md"
+    note.write_text(
+        "---\n"
+        'tags: "#go"\n'
+        "---\n"
+        "## Section\n",
+        encoding="utf-8",
+    )
+    assert parse_note(note).metadata.tags == ["go"]
+
+
+def test_parse_note_title_from_filename_with_spaces(tmp_path: Path) -> None:
+    note = tmp_path / "API-Docs Overview.md"
+    note.write_text("## Section\ncontent\n", encoding="utf-8")
+    n = parse_note(note)
+    assert n.metadata.title == "API-Docs Overview"
+    assert n.metadata.path == str(note)
