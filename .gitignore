@@ -3,3 +3,7 @@
 src/support_assistant/__pycache__
 .mypy_cache
 test_vault
+tests/__pycache__/conftest.cpython-313-pytest-9.1.1.pyc
+tests/__pycache__/test_api.cpython-313-pytest-9.1.1.pyc
+tests/__pycache__/test_llm.cpython-313-pytest-9.1.1.pyc
+tests/__pycache__/test_parsing.cpython-313-pytest-9.1.1.pyc

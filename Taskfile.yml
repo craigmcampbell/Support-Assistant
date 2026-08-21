@@ -1,6 +1,11 @@
 version: "3"
 
 tasks:
+  gate:
+    desc: Inspect the vault
+    cmds:
+      - env -u OPENROUTER_API_KEY uv run pytest -q && uv run ruff check && uv run mypy .
+
   inspect:
     desc: Inspect the vault
     cmds:
@@ -20,7 +25,7 @@ tasks:
   test:
     desc: Run tests
     cmds:
-      - uv run pytest -q
+      - env -u OPENROUTER_API_KEY uv run pytest -q
 
   lint:
     desc: Run the linter
